@@ -5,7 +5,7 @@
 <% items = level.items.index_by(&:cell) %>
 <% hoofprints = level.hoofprints.index_by(&:cell) %>
 <%# Literal class names, so that Tailwind finds them. %>
-<% columns, token_width = { 5 => [ "grid-cols-5", "w-1/5" ], 6 => [ "grid-cols-6", "w-1/6" ], 7 => [ "grid-cols-7", "w-1/7" ] }.fetch(level.size) %>
+<% columns, token_width = { 5 => [ "grid-cols-5", "w-1/5" ], 6 => [ "grid-cols-6", "w-1/6" ], 7 => [ "grid-cols-7", "w-1/7" ], 8 => [ "grid-cols-8", "w-1/8" ] }.fetch(level.size) %>
 <% rotation = { up: "rotate-0", right: "rotate-90", down: "rotate-180", left: "-rotate-90" } %>
 <% arrow_button = "flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500 text-2xl font-semibold text-white shadow-md transition hover:bg-red-600 active:scale-95" %>
 

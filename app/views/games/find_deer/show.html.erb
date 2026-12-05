@@ -29,8 +29,10 @@
 } %>
 
 <%= render layout: "games/stage", locals: { title: "Знайди оленятко", back_path: alphabet_games_path(alphabet), back_label: "До ігор" } do %>
-  <% if @levels.empty? %>
+  <% if !@available %>
     <p class="mt-8 text-gray-600">This game is not available for this alphabet yet.</p>
+  <% elsif !@part %>
+    <%= render "games/find_deer/parts" %>
   <% else %>
     <div
       data-controller="games--find-deer"
@@ -66,10 +68,13 @@
       </div>
 
       <div class="hidden mx-auto mt-8 max-w-xl text-center" data-games--find-deer-target="finish">
+        <% harder = Games::FindDeer::LevelBuilder::PARTS.key?(@part + 1) %>
         <%= render "games/finish",
               title: "Ти справжній молодець!",
               text: "Оленятко знову з Сантою.",
-              again_path: alphabet_games_find_deer_path(alphabet) %>
+              again_path: alphabet_games_find_deer_path(alphabet, part: @part),
+              next_path: (alphabet_games_find_deer_path(alphabet, part: @part + 1) if harder),
+              next_label: "Складні пошуки →" %>
       </div>
     </div>
   <% end %>

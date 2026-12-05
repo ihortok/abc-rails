@@ -1,5 +1,9 @@
 <%# Finish screen card shared by the games.
-    Usage: render "games/finish", title:, text:, again_path: %>
+    Usage: render "games/finish", title:, text:, again_path:
+    With next_path: and next_label: a button leading further on comes first. %>
+<% onward = local_assigns[:next_path] %>
+<% main_button = "rounded-full bg-green-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:bg-green-700" %>
+<% other_button = "rounded-full border border-gray-200 bg-white px-6 py-3 text-lg font-semibold text-gray-700 hover:border-gray-300" %>
 <div class="rounded-3xl border border-white/70 bg-white/90 px-3 py-6 card-pop sm:px-6">
   <div class="flex items-end justify-center gap-4">
     <%= image_tag "christmas/deer.png", alt: "Оленятко", class: "h-32 w-auto bounce-soft sm:h-40" %>
@@ -10,7 +14,10 @@
   <h3 class="mt-6 text-3xl font-semibold text-gray-800"><%= title %></h3>
   <p class="mt-2 text-gray-600"><%= text %></p>
   <div class="mt-6 flex flex-wrap justify-center gap-3">
-    <%= link_to "Грати знову", again_path, class: "rounded-full bg-green-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:bg-green-700", data: { gamepad_key: "primary" } %>
-    <%= link_to "До ігор", alphabet_games_path(alphabet), class: "rounded-full border border-gray-200 bg-white px-6 py-3 text-lg font-semibold text-gray-700 hover:border-gray-300" %>
+    <% if onward %>
+      <%= link_to next_label, onward, class: main_button, data: { gamepad_key: "primary" } %>
+    <% end %>
+    <%= link_to "Грати знову", again_path, class: onward ? other_button : main_button, data: { gamepad_key: ("primary" unless onward) } %>
+    <%= link_to "До ігор", alphabet_games_path(alphabet), class: other_button %>
   </div>
 </div>

@@ -1,0 +1,26 @@
+<%# The first screen of "Знайди оленятко": which part to play. Nothing is saved,
+    so both are always open. The keys match LevelBuilder::PARTS. %>
+<% parts = {
+  1 => { title: "Легкі пошуки", text: "3 рівні для початку.", picture: "tree" },
+  2 => { title: "Складні пошуки", text: "4 рівні: більші карти, більше заметів і криги!", picture: "snowman" }
+} %>
+
+<div class="mx-auto mt-6 flex max-w-xl items-end justify-center gap-4">
+  <%= image_tag "christmas/elf.png", alt: "Ельф-помічник", class: "h-36 w-auto shrink-0" %>
+  <p class="speech-bubble mb-6 px-5 py-3 text-lg font-semibold text-gray-700">Куди вирушимо шукати?</p>
+</div>
+
+<div class="mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
+  <% parts.each do |number, part| %>
+    <%= link_to alphabet_games_find_deer_path(alphabet, part: number), class: "group flex items-center gap-4 rounded-3xl border border-white/70 bg-white/90 p-5 card-pop transition hover:-translate-y-1" do %>
+      <%= image_tag "christmas/find_deer/#{part[:picture]}.svg", alt: "", class: "h-24 w-24 shrink-0 transition group-hover:scale-105" %>
+      <div>
+        <h3 class="text-2xl font-semibold text-gray-800"><%= part[:title] %></h3>
+        <p class="mt-1 text-sm text-gray-600"><%= part[:text] %></p>
+        <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-red-600">
+          Грати <span class="text-lg transition group-hover:translate-x-1">→</span>
+        </span>
+      </div>
+    <% end %>
+  <% end %>
+</div>
