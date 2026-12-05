@@ -18,6 +18,8 @@ Rails.application.routes.draw do
 
     namespace :games do
       resource :missing_letters, only: [ :show ]
+      # Without `controller:` Rails would look for "find_deers".
+      resource :find_deer, only: [ :show ], controller: "find_deer"
     end
   end
 

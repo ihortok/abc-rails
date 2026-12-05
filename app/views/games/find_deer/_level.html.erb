@@ -1,0 +1,135 @@
+<%# One level: first the clue word, then the map. Only the first level starts visible. %>
+<% word = level.place.word.upcase %>
+<% picture = "christmas/find_deer/#{level.place.key}.svg" %>
+<% items = level.items.index_by(&:cell) %>
+<% hoofprints = level.hoofprints.index_by(&:cell) %>
+<%# Literal class names, so that Tailwind finds them. %>
+<% columns, token_width = { 5 => [ "grid-cols-5", "w-1/5" ], 6 => [ "grid-cols-6", "w-1/6" ], 7 => [ "grid-cols-7", "w-1/7" ] }.fetch(level.size) %>
+<% rotation = { up: "rotate-0", right: "rotate-90", down: "rotate-180", left: "-rotate-90" } %>
+<% arrow_button = "flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500 text-2xl font-semibold text-white shadow-md transition hover:bg-red-600 active:scale-95" %>
+
+<div
+  class="<%= "hidden" unless index.zero? %> mt-4"
+  data-games--find-deer-target="level"
+  data-word="<%= word %>"
+  data-start="<%= level.start.join(",") %>"
+>
+  <div data-part="clue">
+    <div class="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-3xl border border-white/70 bg-white/90 px-3 py-6 card-pop sm:px-6">
+      <%= image_tag picture, alt: "Картинка до слова", class: "h-36 w-36" %>
+
+      <%= render "games/letter_puzzle", puzzle: level.clue %>
+
+      <button
+        type="button"
+        class="hidden rounded-full bg-green-600 px-8 py-3 text-xl font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-700"
+        data-part="go"
+        data-action="games--find-deer#search"
+      >
+        Шукати →
+      </button>
+    </div>
+  </div>
+
+  <div class="hidden" data-part="search">
+    <%# Stacked on a phone; map on the left and controls on the right on wider screens. %>
+    <div class="mx-auto flex max-w-3xl flex-col items-center gap-3 md:grid md:grid-cols-[minmax(0,28rem)_15rem] md:grid-rows-[auto_1fr] md:items-start md:justify-center md:justify-items-center md:gap-x-8">
+    <div class="flex w-full flex-wrap items-center justify-center gap-2 md:col-start-2 md:row-start-1">
+      <p class="flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-gray-600 shadow-sm">
+        Шукай:
+        <%= image_tag picture, alt: "", class: "h-8 w-8" %>
+        <span class="text-base text-gray-800"><%= word %></span>
+      </p>
+
+      <%# Warmer / colder: more bells ring the closer Santa gets. %>
+      <p class="flex items-center gap-1 rounded-full bg-white px-3 py-2 shadow-sm" aria-live="polite">
+        <% 4.times do %>
+          <%= image_tag "christmas/find_deer/bell.svg", alt: "", class: "h-5 w-5 opacity-20 grayscale", data: { bell: true } %>
+        <% end %>
+        <span class="ml-1 min-w-24 text-sm font-semibold" data-part="warmth"></span>
+      </p>
+    </div>
+
+    <div class="relative w-full max-w-md md:col-start-1 md:row-span-2 md:row-start-1">
+      <div class="snow-map <%= columns %> rounded-2xl border-4 border-white card-pop">
+        <% level.size.times do |y| %>
+          <% level.size.times do |x| %>
+            <% item = items[[ x, y ]] %>
+            <% drift = level.drifts.include?([ x, y ]) %>
+            <% ice = level.ice.include?([ x, y ]) %>
+            <% hoofprint = hoofprints[[ x, y ]] %>
+            <%# tabindex -1: keyboard players use the arrow keys, not 49 tab stops. %>
+            <button
+              type="button"
+              tabindex="-1"
+              class="snow-cell"
+              data-x="<%= x %>"
+              data-y="<%= y %>"
+              data-kind="<%= item ? "object" : drift ? "drift" : ice ? "ice" : "snow" %>"
+              <% if item %>data-place="<%= item.place.key %>"<% end %>
+              <% if item&.deer %>data-deer="true"<% end %>
+              data-action="games--find-deer#tap"
+              aria-label="<%= item ? item.place.word.capitalize : drift ? "Замет" : ice ? "Крига" : "Сніг" %>"
+            >
+              <% if ice %>
+                <%= image_tag "christmas/find_deer/ice.svg", alt: "", class: "absolute inset-0 h-full w-full p-px" %>
+              <% end %>
+              <% if hoofprint %>
+                <%= image_tag "christmas/find_deer/hoofprints.svg", alt: "", class: "absolute inset-0 h-full w-full #{rotation.fetch(hoofprint.direction)}", data: { hoofprint: true } %>
+              <% end %>
+              <% if item&.deer %>
+                <%= image_tag "christmas/find_deer/antlers.svg", alt: "", class: "peek absolute inset-0 h-full w-full" %>
+              <% end %>
+              <% if item %>
+                <%= image_tag "christmas/find_deer/#{item.place.key}.svg", alt: "", class: "relative z-10 h-full w-full p-0.5", data: { picture: true } %>
+              <% elsif drift %>
+                <%= image_tag "christmas/find_deer/snowdrift.svg", alt: "", class: "relative z-10 h-full w-full" %>
+              <% end %>
+            </button>
+          <% end %>
+        <% end %>
+
+        <div class="snow-token <%= token_width %>" data-part="santa">
+          <%= image_tag "christmas/find_deer/santa.svg", alt: "Санта", class: "h-full w-full" %>
+        </div>
+      </div>
+
+      <div class="absolute inset-0 z-30 hidden" data-part="found">
+        <div class="flex h-full flex-col items-center justify-center gap-2 rounded-2xl bg-white/90 p-3 text-center">
+          <%= image_tag "christmas/deer.png", alt: "Оленятко", class: "min-h-0 w-auto flex-1 object-contain bounce-soft" %>
+          <p class="font-semibold text-gray-800 sm:text-lg">
+            <%= last ? "Ку-ку! Тепер я з Сантою!" : "Ку-ку! А тепер знайди мене ще раз!" %>
+          </p>
+          <button
+            type="button"
+            class="rounded-full bg-green-600 px-8 py-2 text-lg font-semibold text-white shadow-lg hover:bg-green-700"
+            data-action="games--find-deer#next"
+          >
+            Далі →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3 md:col-start-2 md:row-start-2">
+      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Куди йти">
+        <button type="button" class="<%= arrow_button %> col-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="up" aria-label="Вгору">↑</button>
+        <button type="button" class="<%= arrow_button %> col-start-1 row-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="left" aria-label="Вліво">←</button>
+        <button type="button" class="<%= arrow_button %> col-start-2 row-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="down" aria-label="Вниз">↓</button>
+        <button type="button" class="<%= arrow_button %> col-start-3 row-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="right" aria-label="Вправо">→</button>
+      </div>
+
+      <%# The elf shows the antlers once per level. %>
+      <button
+        type="button"
+        class="flex items-center gap-2 rounded-full border border-green-200 bg-white px-5 py-2 font-semibold text-green-700 shadow-sm hover:border-green-400 disabled:cursor-default disabled:opacity-40"
+        data-part="hint"
+        data-action="games--find-deer#hint"
+      >
+        <%= image_tag "christmas/find_deer/antlers.svg", alt: "", class: "h-7 w-7" %>
+        Підказка
+      </button>
+    </div>
+    </div>
+  </div>
+</div>

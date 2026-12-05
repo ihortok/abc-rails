@@ -1,0 +1,73 @@
+<% content_for :title, "Знайди оленятко" %>
+<%# Keep Turbo from restoring a half-played map when navigating back. %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<%# "{word}" becomes the level's hiding place. %>
+<% messages = {
+  clue: [ "Я знаю, де шукати! Допиши слово." ],
+  right: [ "Так!", "Правильно!", "Чудово!" ],
+  wrong: [ "Спробуй ще!", "Майже! Ще раз!", "Не ця літера. Спробуй іншу!" ],
+  solved: [ "Є підказка! Натисни «Шукати»." ],
+  search: [ "Веди Санту стрілками. Шукай: {word}!" ],
+  empty: [ "Тут нікого. Шукай далі!", "Порожньо! Спробуй інше місце.", "Тільки сніг! Шукаємо далі." ],
+  other: [ "Тут нікого. Згадай підказку: {word}!" ],
+  again: [ "Тут ми вже дивилися." ],
+  drift: [ "Це замет. Обійди його!" ],
+  edge: [ "Далі дороги немає." ],
+  slide: [ "Ух, як слизько!" ],
+  far: [ "Крок за кроком! Натисни сусідню клітинку." ],
+  hint: [ "Дивись! Хтось визирає!" ],
+  found: [ "Ура! Оленятко знайдено!" ],
+  hot: [ "Гаряче!" ],
+  warm: [ "Тепло" ],
+  cool: [ "Прохолодно" ],
+  cold: [ "Холодно" ]
+} %>
+
+<%= render layout: "games/stage", locals: { title: "Знайди оленятко", back_path: alphabet_games_path(alphabet), back_label: "До ігор" } do %>
+  <% if @levels.empty? %>
+    <p class="mt-8 text-gray-600">This game is not available for this alphabet yet.</p>
+  <% else %>
+    <div
+      data-controller="games--find-deer"
+      data-games--find-deer-messages-value="<%= messages.to_json %>"
+      data-action="games--letter-puzzle:right->games--find-deer#right
+                   games--letter-puzzle:wrong->games--find-deer#wrong
+                   games--letter-puzzle:completed->games--find-deer#solved
+                   keydown@window->games--find-deer#key"
+    >
+      <div class="scroll-mt-2" data-games--find-deer-target="play">
+        <div class="mt-4 flex justify-center gap-2" aria-hidden="true">
+          <% @levels.size.times do %>
+            <span class="h-3 w-3 rounded-full border border-sky-200 bg-white" data-games--find-deer-target="dot"></span>
+          <% end %>
+        </div>
+
+        <%# Above the map so that the elf's reactions stay in view on a phone. %>
+        <div class="mx-auto mt-3 flex min-h-24 max-w-xl items-end justify-center gap-4">
+          <%= image_tag "christmas/elf.png", alt: "Ельф-помічник", class: "h-24 w-auto shrink-0", data: { "games--find-deer-target": "elf" } %>
+          <p
+            class="speech-bubble mb-2 px-4 py-3 font-semibold text-gray-700 sm:text-lg"
+            aria-live="polite"
+            data-games--find-deer-target="message"
+          >
+            Я знаю, де шукати! Допиши слово.
+          </p>
+        </div>
+
+        <% @levels.each_with_index do |level, index| %>
+          <%= render "games/find_deer/level", level: level, index: index, last: index == @levels.size - 1 %>
+        <% end %>
+      </div>
+
+      <div class="hidden mx-auto mt-8 max-w-xl text-center" data-games--find-deer-target="finish">
+        <%= render "games/finish",
+              title: "Ти справжній молодець!",
+              text: "Оленятко знову з Сантою.",
+              again_path: alphabet_games_find_deer_path(alphabet) %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

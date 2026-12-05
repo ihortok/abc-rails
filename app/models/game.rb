@@ -12,6 +12,14 @@ class Game < Data.define(:key, :title, :description, :image, :path_helper, :logi
         image: "christmas/elf.png",
         path_helper: :alphabet_games_missing_letters_path,
         logic: Games::MissingLetters::PuzzleBuilder
+      ),
+      new(
+        key: :find_deer,
+        title: "Знайди оленятко",
+        description: "Санта загубив оленятко. Відгадай підказку та знайди його!",
+        image: "christmas/deer.png",
+        path_helper: :alphabet_games_find_deer_path,
+        logic: Games::FindDeer::LevelBuilder
       )
     ]
   end

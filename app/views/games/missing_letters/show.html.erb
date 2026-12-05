@@ -18,6 +18,9 @@
     <div
       data-controller="games--missing-letters"
       data-games--missing-letters-messages-value="<%= messages.to_json %>"
+      data-action="games--letter-puzzle:right->games--missing-letters#right
+                   games--letter-puzzle:wrong->games--missing-letters#wrong
+                   games--letter-puzzle:completed->games--missing-letters#complete"
     >
       <div data-games--missing-letters-target="play">
         <div class="mt-6 flex justify-center gap-2" aria-hidden="true">
@@ -54,20 +57,10 @@
       </div>
 
       <div class="hidden mx-auto mt-8 max-w-xl text-center" data-games--missing-letters-target="finish">
-        <div class="rounded-3xl border border-white/70 bg-white/90 p-6 card-pop">
-          <div class="flex items-end justify-center gap-4">
-            <%= image_tag "christmas/deer.png", alt: "Оленятко", class: "h-40 w-auto bounce-soft" %>
-            <div class="overflow-hidden rounded-3xl bg-red-100">
-              <%= image_tag "christmas/santa_claus.png", alt: "Санта Клаус", class: "h-52 w-auto" %>
-            </div>
-          </div>
-          <h3 class="mt-6 text-3xl font-semibold text-gray-800">Ти справжній молодець!</h3>
-          <p class="mt-2 text-gray-600">Санта пишається тобою.</p>
-          <div class="mt-6 flex flex-wrap justify-center gap-3">
-            <%= link_to "Грати знову", alphabet_games_missing_letters_path(alphabet), class: "rounded-full bg-green-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:bg-green-700" %>
-            <%= link_to "До ігор", alphabet_games_path(alphabet), class: "rounded-full border border-gray-200 bg-white px-6 py-3 text-lg font-semibold text-gray-700 hover:border-gray-300" %>
-          </div>
-        </div>
+        <%= render "games/finish",
+              title: "Ти справжній молодець!",
+              text: "Санта пишається тобою.",
+              again_path: alphabet_games_missing_letters_path(alphabet) %>
       </div>
     </div>
   <% end %>

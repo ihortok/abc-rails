@@ -1,0 +1,39 @@
+<%# A word with blanks and its letter tray (a Games::LetterPuzzle).
+    The letter-puzzle controller dispatches games--letter-puzzle:right, :wrong and
+    :completed events; listen to them with `data-action` on a parent element.
+    Usage: render "games/letter_puzzle", puzzle: letter_puzzle %>
+<div class="flex w-full flex-col items-center gap-6" data-controller="games--letter-puzzle">
+  <%# Cells shrink to fit, so even a long word stays on one line on a phone. %>
+  <div class="flex w-full justify-center gap-1 sm:gap-2" role="group" aria-label="Слово">
+    <% puzzle.slots.each do |slot| %>
+      <% if slot.blank %>
+        <button
+          type="button"
+          class="flex h-14 min-w-0 max-w-14 flex-1 items-center justify-center rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 text-2xl font-semibold text-amber-700 sm:h-16 sm:max-w-16 sm:rounded-2xl"
+          data-games--letter-puzzle-target="blank"
+          data-expected="<%= slot.letter %>"
+          data-action="games--letter-puzzle#select"
+          aria-label="Пропущена літера"
+        ></button>
+      <% else %>
+        <span class="flex h-14 min-w-0 max-w-14 flex-1 items-center justify-center rounded-xl bg-amber-100 text-2xl font-semibold text-amber-700 sm:h-16 sm:max-w-16 sm:rounded-2xl">
+          <%= slot.letter.upcase %>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-3" role="group" aria-label="Літери">
+    <% puzzle.tray.each_with_index do |letter, tile_index| %>
+      <%# Alternating red and green tiles, like baubles on the tree. %>
+      <button
+        type="button"
+        class="flex h-14 w-14 items-center justify-center rounded-full text-2xl font-semibold text-white shadow-md transition hover:scale-110 active:scale-95 sm:h-16 sm:w-16 <%= tile_index.even? ? "bg-linear-to-br from-red-400 to-red-600" : "bg-linear-to-br from-green-400 to-green-700" %>"
+        data-letter="<%= letter %>"
+        data-action="games--letter-puzzle#pick"
+      >
+        <%= letter.upcase %>
+      </button>
+    <% end %>
+  </div>
+</div>

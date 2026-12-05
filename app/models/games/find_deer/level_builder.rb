@@ -1,0 +1,122 @@
+module Games
+  module FindDeer
+    # Builds the levels of "Знайди оленятко". Every level has a clue (a hiding
+    # place word with missing letters) and a map where the deer is behind one of
+    # the objects of that kind.
+    class LevelBuilder
+      # `key` names the picture in app/assets/images/christmas/find_deer.
+      Place = Data.define(:key, :word)
+
+      PLACES = [
+        Place.new(key: "tree", word: "ялинка"),
+        Place.new(key: "house", word: "будинок"),
+        Place.new(key: "present", word: "подарунок"),
+        Place.new(key: "snowman", word: "сніговик"),
+        Place.new(key: "sleigh", word: "сани")
+      ].freeze
+
+      # targets: objects of the clue's kind; others: decoys; ice: number of patches.
+      Spec = Data.define(:size, :targets, :others, :drifts, :ice, :blanks, :hoofprints)
+
+      LEVELS = [
+        Spec.new(size: 5, targets: 2, others: 3, drifts: 0, ice: 0, blanks: 1, hoofprints: true),
+        Spec.new(size: 6, targets: 3, others: 5, drifts: 4, ice: 0, blanks: 2, hoofprints: false),
+        Spec.new(size: 7, targets: 4, others: 6, drifts: 4, ice: 2, blanks: 2, hoofprints: false)
+      ].freeze
+
+      ICE_PATCHES = [ [ 3, 1 ], [ 1, 3 ], [ 2, 2 ] ].freeze # width, height
+      MIN_MOVES_TO_DEER = 2
+      HOOFPRINTS = 3
+      ATTEMPTS = 500
+
+      Item = Data.define(:place, :cell, :deer)
+      Hoofprint = Data.define(:cell, :direction)
+      Level = Data.define(:place, :clue, :size, :start, :items, :drifts, :ice, :hoofprints)
+
+      # Offered only when the alphabet can spell every hiding place.
+      def self.supports?(alphabet)
+        letters = alphabet.letters.pluck(:character).map(&:downcase)
+        PLACES.all? { |place| (place.word.chars - letters).empty? }
+      end
+
+      def initialize(alphabet)
+        @alphabet = alphabet
+      end
+
+      # A different hiding place per level, shortest word first.
+      def build
+        return [] unless self.class.supports?(@alphabet)
+
+        places = PLACES.sample(LEVELS.size).sort_by { |place| place.word.size }
+        places.zip(LEVELS).map { |place, spec| build_level(place, spec) }
+      end
+
+      private
+
+      # Maps are random; one that breaks a rule is thrown away and drawn again.
+      def build_level(place, spec)
+        ATTEMPTS.times do
+          level = draw_level(place, spec)
+          return level if level
+        end
+
+        raise "Could not draw a #{spec.size}x#{spec.size} map in #{ATTEMPTS} attempts"
+      end
+
+      def draw_level(place, spec)
+        size = spec.size
+        start = [ size / 2, size - 1 ]
+        cells = (0...size).to_a.product((0...size).to_a)
+
+        ice = Array.new(spec.ice) { ice_patch(size) }.flatten(1).uniq - [ start ]
+        item_cells = (cells - ice - [ start ]).sample(spec.targets + spec.others)
+        drifts = (cells - ice - item_cells - [ start ]).sample(spec.drifts)
+        board = Board.new(size, blocked: item_cells + drifts, ice: ice)
+        return unless board.always_returns_to?(start)
+
+        # Every object must have a neighbouring cell Santa can get to.
+        routes = board.routes_from(start)
+        spots = item_cells.map { |cell| routes.keys & board.neighbours(cell) }
+        return if spots.any?(&:empty?)
+
+        # The first `spec.targets` cells hold the clue's kind. `routes` is ordered
+        # by distance, so `spots[i].first` is the closest spot.
+        hideouts = (0...spec.targets).select { |i| board.path(routes, spots[i].first).size >= MIN_MOVES_TO_DEER }
+        return if hideouts.empty?
+
+        deer = hideouts.sample
+        decoys = PLACES - [ place ]
+        items = item_cells.each_with_index.map do |cell, i|
+          Item.new(place: i < spec.targets ? place : decoys.sample, cell: cell, deer: i == deer)
+        end
+
+        Level.new(
+          place: place,
+          clue: LetterPuzzle.for(place.word, blanks: spec.blanks),
+          size: size,
+          start: start,
+          items: items,
+          drifts: drifts,
+          ice: ice,
+          hoofprints: spec.hoofprints ? hoofprints(board.path(routes, spots[deer].first), item_cells[deer]) : []
+        )
+      end
+
+      def ice_patch(size)
+        width, height = ICE_PATCHES.sample
+        left = rand(size - width + 1)
+        top = rand(size - height + 1)
+
+        (left...(left + width)).to_a.product((top...(top + height)).to_a)
+      end
+
+      # The last few steps of the way to the deer, each pointing to the next one.
+      def hoofprints(path, hideout)
+        (path + [ hideout ]).each_cons(2).map do |from, to|
+          offset = [ to[0] - from[0], to[1] - from[1] ]
+          Hoofprint.new(cell: from, direction: Board::DIRECTIONS.key(offset))
+        end.last(HOOFPRINTS)
+      end
+    end
+  end
+end

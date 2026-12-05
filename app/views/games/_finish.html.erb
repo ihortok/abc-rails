@@ -1,0 +1,16 @@
+<%# Finish screen card shared by the games.
+    Usage: render "games/finish", title:, text:, again_path: %>
+<div class="rounded-3xl border border-white/70 bg-white/90 px-3 py-6 card-pop sm:px-6">
+  <div class="flex items-end justify-center gap-4">
+    <%= image_tag "christmas/deer.png", alt: "Оленятко", class: "h-32 w-auto bounce-soft sm:h-40" %>
+    <div class="overflow-hidden rounded-3xl bg-red-100">
+      <%= image_tag "christmas/santa_claus.png", alt: "Санта Клаус", class: "h-36 w-auto sm:h-52" %>
+    </div>
+  </div>
+  <h3 class="mt-6 text-3xl font-semibold text-gray-800"><%= title %></h3>
+  <p class="mt-2 text-gray-600"><%= text %></p>
+  <div class="mt-6 flex flex-wrap justify-center gap-3">
+    <%= link_to "Грати знову", again_path, class: "rounded-full bg-green-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:bg-green-700" %>
+    <%= link_to "До ігор", alphabet_games_path(alphabet), class: "rounded-full border border-gray-200 bg-white px-6 py-3 text-lg font-semibold text-gray-700 hover:border-gray-300" %>
+  </div>
+</div>
