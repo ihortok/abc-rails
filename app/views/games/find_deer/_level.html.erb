@@ -1,4 +1,5 @@
-<%# One level: first the clue word, then the map. Only the first level starts visible. %>
+<%# One level: a bonus word (not on the first level), the clue word, then the map.
+    Only the first level starts visible. %>
 <% word = level.place.word.upcase %>
 <% picture = "christmas/find_deer/#{level.place.key}.svg" %>
 <% items = level.items.index_by(&:cell) %>
@@ -14,7 +15,29 @@
   data-word="<%= word %>"
   data-start="<%= level.start.join(",") %>"
 >
-  <div data-part="clue">
+  <% if level.bonus %>
+    <%# A word from "Допиши слово" between two searches. %>
+    <div data-part="bonus">
+      <div class="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-3xl border border-white/70 bg-white/90 px-3 py-6 card-pop sm:px-6">
+        <%# The alt text must not give the word away. %>
+        <%= image_tag level.bonus.word.picture, alt: "Картинка до слова", class: "h-36 w-36 object-contain" %>
+
+        <%= render "games/letter_puzzle", puzzle: level.bonus.letters %>
+
+        <button
+          type="button"
+          class="hidden rounded-full bg-green-600 px-8 py-3 text-xl font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-700"
+          data-part="onward"
+          data-gamepad-key="primary"
+          data-action="games--find-deer#showClue"
+        >
+          Далі →
+        </button>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="<%= "hidden" if level.bonus %>" data-part="clue">
     <div class="mx-auto flex max-w-xl flex-col items-center gap-6 rounded-3xl border border-white/70 bg-white/90 px-3 py-6 card-pop sm:px-6">
       <%= image_tag picture, alt: "Картинка до слова", class: "h-36 w-36" %>
 

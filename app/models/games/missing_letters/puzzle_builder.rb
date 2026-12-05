@@ -13,13 +13,16 @@ module Games
         alphabet.letters.pluck(:character).any? { |character| LetterPuzzle::LETTERS.include?(character.downcase) }
       end
 
-      def initialize(alphabet, rounds: ROUNDS)
+      # `except` lists words (lower case) that must not be picked.
+      def initialize(alphabet, rounds: ROUNDS, except: [])
         @alphabet = alphabet
         @rounds = rounds
+        @except = except
       end
 
       def build
-        candidates.sample(@rounds).map { |word| build_puzzle(word) }
+        words = candidates.reject { |word| @except.include?(word.content.downcase) }
+        words.sample(@rounds).map { |word| build_puzzle(word) }
       end
 
       # Words with a picture made only of LetterPuzzle::LETTERS. Filtered in Ruby

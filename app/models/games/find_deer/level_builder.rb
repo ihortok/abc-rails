@@ -2,7 +2,8 @@ module Games
   module FindDeer
     # Builds the levels of "Знайди оленятко". Every level has a clue (a hiding
     # place word with missing letters) and a map where the deer is behind one of
-    # the objects of that kind.
+    # the objects of that kind. Between two levels there is a bonus word from
+    # "Допиши слово".
     class LevelBuilder
       # `key` names the picture in app/assets/images/christmas/find_deer.
       Place = Data.define(:key, :word)
@@ -31,7 +32,8 @@ module Games
 
       Item = Data.define(:place, :cell, :deer)
       Hoofprint = Data.define(:cell, :direction)
-      Level = Data.define(:place, :clue, :size, :start, :items, :drifts, :ice, :hoofprints)
+      # bonus: a MissingLetters puzzle to solve before the clue, or nil.
+      Level = Data.define(:bonus, :place, :clue, :size, :start, :items, :drifts, :ice, :hoofprints)
 
       # Offered only when the alphabet can spell every hiding place.
       def self.supports?(alphabet)
@@ -48,22 +50,30 @@ module Games
         return [] unless self.class.supports?(@alphabet)
 
         places = PLACES.sample(LEVELS.size).sort_by { |place| place.word.size }
-        places.zip(LEVELS).map { |place, spec| build_level(place, spec) }
+        places.zip(LEVELS, bonuses(places)).map { |place, spec, bonus| build_level(place, spec, bonus) }
       end
 
       private
 
+      # One per level, none for the first. Words that are hiding places in this
+      # game are left out; without enough picture words some levels get nil.
+      def bonuses(places)
+        builder = MissingLetters::PuzzleBuilder.new(@alphabet, rounds: LEVELS.size - 1, except: places.map(&:word))
+
+        [ nil, *builder.build ]
+      end
+
       # Maps are random; one that breaks a rule is thrown away and drawn again.
-      def build_level(place, spec)
+      def build_level(place, spec, bonus)
         ATTEMPTS.times do
-          level = draw_level(place, spec)
+          level = draw_level(place, spec, bonus)
           return level if level
         end
 
         raise "Could not draw a #{spec.size}x#{spec.size} map in #{ATTEMPTS} attempts"
       end
 
-      def draw_level(place, spec)
+      def draw_level(place, spec, bonus)
         size = spec.size
         start = [ size / 2, size - 1 ]
         cells = (0...size).to_a.product((0...size).to_a)
@@ -91,6 +101,7 @@ module Games
         end
 
         Level.new(
+          bonus: bonus,
           place: place,
           clue: LetterPuzzle.for(place.word, blanks: spec.blanks),
           size: size,

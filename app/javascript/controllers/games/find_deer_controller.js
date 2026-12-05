@@ -2,9 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { replayAnimation } from "../../lib/replay_animation"
 
 // "Знайди оленятко": solve the clue word, then walk Santa around the map until
-// he finds the deer behind one of the objects.
+// he finds the deer behind one of the objects. Every level after the first opens
+// with a bonus word.
 //
-// The server renders every level (.level target) with its clue and map. Cells
+// The server renders every level (.level target) with its words and map. Cells
 // describe themselves through data attributes: data-kind ("object", "drift",
 // "ice" or "snow"), data-place and data-deer. No state is saved.
 //
@@ -48,11 +49,19 @@ export default class extends Controller {
     this.say("wrong")
   }
 
-  // Letter puzzle: the clue word is complete.
-  solved() {
-    this.say("solved")
+  // Letter puzzle: the bonus word or the clue word is complete.
+  solved({ target }) {
+    const bonus = target.closest('[data-part="bonus"]')
+    this.say(bonus ? "bonus_solved" : "solved")
     this.cheer()
-    this.part("go").classList.remove("hidden")
+    this.part(bonus ? "onward" : "go").classList.remove("hidden")
+  }
+
+  // From the bonus word to the clue.
+  showClue() {
+    this.part("bonus").classList.add("hidden")
+    this.part("clue").classList.remove("hidden")
+    this.say("clue")
   }
 
   // Open the map.
@@ -130,7 +139,7 @@ export default class extends Controller {
     this.searching = false
     this.levelTargets.forEach((level, i) => level.classList.toggle("hidden", i !== index))
     this.updateDots()
-    this.say("clue")
+    this.say(this.part("bonus") ? "bonus" : "clue")
   }
 
   move(direction) {
