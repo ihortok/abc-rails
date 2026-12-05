@@ -24,6 +24,7 @@
         type="button"
         class="hidden rounded-full bg-green-600 px-8 py-3 text-xl font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-700"
         data-part="go"
+        data-gamepad-key="primary"
         data-action="games--find-deer#search"
       >
         Шукати →
@@ -103,6 +104,7 @@
           <button
             type="button"
             class="rounded-full bg-green-600 px-8 py-2 text-lg font-semibold text-white shadow-lg hover:bg-green-700"
+            data-gamepad-key="primary"
             data-action="games--find-deer#next"
           >
             Далі →
@@ -112,7 +114,8 @@
     </div>
 
     <div class="flex flex-col items-center gap-3 md:col-start-2 md:row-start-2">
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Куди йти">
+      <%# A gamepad has its own D-pad and Y button for these. %>
+      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Куди йти" data-gamepad-skip>
         <button type="button" class="<%= arrow_button %> col-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="up" aria-label="Вгору">↑</button>
         <button type="button" class="<%= arrow_button %> col-start-1 row-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="left" aria-label="Вліво">←</button>
         <button type="button" class="<%= arrow_button %> col-start-2 row-start-2" data-action="games--find-deer#step" data-games--find-deer-direction-param="down" aria-label="Вниз">↓</button>
@@ -124,6 +127,8 @@
         type="button"
         class="flex items-center gap-2 rounded-full border border-green-200 bg-white px-5 py-2 font-semibold text-green-700 shadow-sm hover:border-green-400 disabled:cursor-default disabled:opacity-40"
         data-part="hint"
+        data-gamepad-key="hint"
+        data-gamepad-skip
         data-action="games--find-deer#hint"
       >
         <%= image_tag "christmas/find_deer/antlers.svg", alt: "", class: "h-7 w-7" %>

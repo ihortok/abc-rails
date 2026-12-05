@@ -7,6 +7,9 @@ import { application } from "./application"
 import Games__FindDeerController from "./games/find_deer_controller"
 application.register("games--find-deer", Games__FindDeerController)
 
+import Games__GamepadController from "./games/gamepad_controller"
+application.register("games--gamepad", Games__GamepadController)
+
 import Games__LetterPuzzleController from "./games/letter_puzzle_controller"
 application.register("games--letter-puzzle", Games__LetterPuzzleController)
 

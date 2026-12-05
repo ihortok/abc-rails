@@ -122,6 +122,12 @@
     animation: bounceSoft 0.6s ease-out;
   }
 
+  /* The button or link a gamepad points at. An outline, so rings and shadows stay. */
+  .gamepad-focus {
+    outline: 4px solid #2563eb;
+    outline-offset: 3px;
+  }
+
   /* "Знайди оленятко" map. The column count comes from the view. */
   .snow-map {
     position: relative;

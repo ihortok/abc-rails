@@ -39,6 +39,15 @@ export default class extends Controller {
     }
   }
 
+  // LB / RB on a gamepad: choose the previous or next empty blank.
+  cycle({ detail: { step } }) {
+    const blanks = this.emptyBlanks
+    if (!blanks.length || !this.element.checkVisibility()) return // a hidden round
+
+    const index = blanks.indexOf(this.activeBlank)
+    this.activate(blanks[(index + step + blanks.length) % blanks.length])
+  }
+
   // Private
 
   fill(blank, tile) {

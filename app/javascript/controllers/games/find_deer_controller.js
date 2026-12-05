@@ -74,6 +74,15 @@ export default class extends Controller {
     this.move(direction)
   }
 
+  // Gamepad direction: moves Santa while a map is open, otherwise it is left to
+  // the gamepad controller to move its highlight.
+  pad(event) {
+    if (!this.searching) return
+
+    event.preventDefault()
+    this.move(event.detail.direction)
+  }
+
   // On-screen arrow button.
   step({ params }) {
     this.move(params.direction)
