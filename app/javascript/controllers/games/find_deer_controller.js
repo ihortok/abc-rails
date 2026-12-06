@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { replayAnimation } from "../../lib/replay_animation"
+import Attempts from "../../lib/attempts"
 
 // "Знайди оленятко": solve the clue word, then walk Santa around the map until
 // he finds the deer behind one of the objects. Every level after the first opens
@@ -8,6 +9,11 @@ import { replayAnimation } from "../../lib/replay_animation"
 // The server renders every level (.level target) with its words and map. Cells
 // describe themselves through data attributes: data-kind ("object", "drift",
 // "ice" or "snow"), data-place and data-deer. No state is saved.
+//
+// A level has up to three stages: the bonus word, the clue word and the search.
+// Mistakes cost attempts, and without attempts the stage starts over (the search
+// goes back to the clue). The clue and the search share one set of attempts; the
+// bonus word has its own.
 //
 // Texts come from the `messages` value so that copy stays in the view.
 const STEPS = { up: [ 0, -1 ], down: [ 0, 1 ], left: [ -1, 0 ], right: [ 1, 0 ] }
@@ -23,15 +29,19 @@ const WARMTH = [
 
 const SEARCHED = [ "opacity-40", "grayscale" ]
 const HINT_MS = 2000
+const STAGES = [ "bonus", "clue", "search" ]
 
 export default class extends Controller {
-  static targets = [ "level", "dot", "message", "elf", "play", "finish" ]
+  static targets = [ "level", "dot", "heart", "message", "elf", "play", "finish" ]
   static values = {
     messages: Object,
+    attempts: Number,
+    bonusAttempts: Number,
     current: { type: Number, default: 0 }
   }
 
   connect() {
+    this.attempts = new Attempts(this.heartTargets)
     this.showLevel(0)
   }
 
@@ -45,8 +55,9 @@ export default class extends Controller {
     this.cheer()
   }
 
+  // Letter puzzle: a wrong letter.
   wrong() {
-    this.say("wrong")
+    this.mistake("wrong")
   }
 
   // Letter puzzle: the bonus word or the clue word is complete.
@@ -59,15 +70,13 @@ export default class extends Controller {
 
   // From the bonus word to the clue.
   showClue() {
-    this.part("bonus").classList.add("hidden")
-    this.part("clue").classList.remove("hidden")
+    this.enter("clue")
     this.say("clue")
   }
 
   // Open the map.
   search() {
-    this.part("clue").classList.add("hidden")
-    this.part("search").classList.remove("hidden")
+    this.enter("search")
     this.searching = true
     this.place(this.level.dataset.start.split(",").map(Number))
     this.updateWarmth()
@@ -139,7 +148,55 @@ export default class extends Controller {
     this.searching = false
     this.levelTargets.forEach((level, i) => level.classList.toggle("hidden", i !== index))
     this.updateDots()
-    this.say(this.part("bonus") ? "bonus" : "clue")
+    this.enter(this.part("bonus") ? "bonus" : "clue")
+    this.say(this.stage)
+  }
+
+  // Shows one stage of the level. The bonus word and the clue start with fresh
+  // attempts; the search goes on with the clue's.
+  enter(stage) {
+    this.stage = stage
+    STAGES.forEach((name) => this.part(name)?.classList.toggle("hidden", name !== stage))
+
+    if (stage === "bonus") this.attempts.start(this.bonusAttemptsValue)
+    if (stage === "clue") this.attempts.start(this.attemptsValue)
+  }
+
+  // A wrong letter or hiding place costs an attempt.
+  mistake(kind) {
+    if (this.attempts.spend()) return this.say(kind)
+
+    this.restart()
+  }
+
+  // No attempts left: the bonus word, or the clue and the search, start over.
+  restart() {
+    const first = this.stage === "bonus" ? "bonus" : "clue"
+
+    this.part(first).querySelector('[data-controller~="games--letter-puzzle"]')
+      .dispatchEvent(new CustomEvent("games--letter-puzzle:reset"))
+    this.part(first === "bonus" ? "onward" : "go").classList.add("hidden")
+    if (this.stage === "search") {
+      this.clearMap()
+      this.playTarget.scrollIntoView?.({ block: "start", behavior: "smooth" })
+    }
+
+    this.enter(first)
+    this.say("restart")
+  }
+
+  // The map as it was when it opened, apart from the search being closed.
+  clearMap() {
+    clearTimeout(this.hintTimer)
+    this.searching = false
+    this.level.querySelector(".is-peeking")?.classList.remove("is-peeking")
+    this.part("hint").disabled = false
+    this.level.querySelectorAll("[data-searched]").forEach((cell) => {
+      delete cell.dataset.searched
+      cell.querySelector("[data-picture]").classList.remove(...SEARCHED)
+    })
+    // Hidden now, so Santa isn't seen sliding back when the map opens again.
+    this.place(this.level.dataset.start.split(",").map(Number))
   }
 
   move(direction) {
@@ -183,7 +240,7 @@ export default class extends Controller {
     cell.dataset.searched = "true"
     cell.querySelector("[data-picture]").classList.add(...SEARCHED)
     const clue = this.deerCell.dataset.place
-    this.say(cell.dataset.place === clue ? "empty" : "other")
+    this.mistake(cell.dataset.place === clue ? "empty" : "other")
   }
 
   found() {

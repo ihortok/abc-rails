@@ -1,0 +1,8 @@
+<%# The hearts of a round's attempts, drawn by lib/attempts.js.
+    Usage: render "games/attempts", total: 3, controller: "games--missing-letters"
+    The controller needs a `heart` target. Pass the most attempts any round has. %>
+<div class="flex items-center gap-1" aria-hidden="true">
+  <% total.times do %>
+    <%= image_tag "christmas/heart.svg", alt: "", class: "h-6 w-6 transition", data: { "#{controller}-target": "heart" } %>
+  <% end %>
+</div>

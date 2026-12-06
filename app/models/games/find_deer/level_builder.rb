@@ -16,6 +16,11 @@ module Games
         Place.new(key: "sleigh", word: "сани")
       ].freeze
 
+      # Mistakes allowed per level: wrong letters in the clue plus wrong hiding
+      # places. When they run out, the clue and the search start over. The bonus
+      # word has the attempts of "Допиши слово" instead.
+      ATTEMPTS_PER_LEVEL = 5
+
       # targets: objects of the clue's kind; others: decoys; ice: number of patches;
       # min_moves: the shortest walk to the deer.
       Spec = Data.define(:size, :targets, :others, :drifts, :ice, :min_moves, :blanks, :hoofprints)

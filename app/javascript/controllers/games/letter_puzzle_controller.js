@@ -5,15 +5,18 @@ import { replayAnimation } from "../../lib/replay_animation"
 // the "games/letter_puzzle" partial.
 //
 // It only knows about its own word. Games react to the events it dispatches:
-// "right" (a blank was filled, more remain), "wrong" and "completed".
+// "right" (a blank was filled, more remain), "wrong" and "completed". Dispatch
+// "games--letter-puzzle:reset" on its element to start the word over.
 const BLANK_EMPTY = [ "border-2", "border-dashed", "border-amber-400", "bg-amber-50" ]
 const BLANK_FILLED = [ "bg-green-500", "text-white", "shadow-md", "pop" ]
 const BLANK_ACTIVE = [ "ring-4", "ring-amber-300", "bg-white" ]
 
 export default class extends Controller {
-  static targets = [ "blank" ]
+  static targets = [ "blank", "tile" ]
 
   connect() {
+    // A filled blank loses its label, so keep it for reset().
+    this.labels = new Map(this.blankTargets.map((blank) => [ blank, blank.getAttribute("aria-label") ]))
     this.activate(this.emptyBlanks[0])
   }
 
@@ -46,6 +49,20 @@ export default class extends Controller {
 
     const index = blanks.indexOf(this.activeBlank)
     this.activate(blanks[(index + step + blanks.length) % blanks.length])
+  }
+
+  // Every blank empty again and every tile back in the tray.
+  reset() {
+    this.blankTargets.forEach((blank) => {
+      blank.textContent = ""
+      delete blank.dataset.filled
+      blank.disabled = false
+      blank.setAttribute("aria-label", this.labels.get(blank))
+      blank.classList.remove(...BLANK_FILLED, ...BLANK_ACTIVE)
+      blank.classList.add(...BLANK_EMPTY)
+    })
+    this.tileTargets.forEach((tile) => tile.classList.remove("hidden"))
+    this.activate(this.emptyBlanks[0])
   }
 
   // Private

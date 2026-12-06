@@ -1,11 +1,13 @@
 <%# A word with blanks and its letter tray (a Games::LetterPuzzle).
     The letter-puzzle controller dispatches games--letter-puzzle:right, :wrong and
     :completed events; listen to them with `data-action` on a parent element.
+    Dispatch games--letter-puzzle:reset on it to start the word over.
     Usage: render "games/letter_puzzle", puzzle: letter_puzzle %>
 <div
   class="flex w-full flex-col items-center gap-6"
   data-controller="games--letter-puzzle"
-  data-action="games--gamepad:cycle@window->games--letter-puzzle#cycle"
+  data-action="games--gamepad:cycle@window->games--letter-puzzle#cycle
+               games--letter-puzzle:reset->games--letter-puzzle#reset"
 >
   <%# Cells shrink to fit, so even a long word stays on one line on a phone. %>
   <div class="flex w-full justify-center gap-1 sm:gap-2" role="group" aria-label="Слово">
@@ -34,6 +36,7 @@
         type="button"
         class="flex h-14 w-14 items-center justify-center rounded-full text-2xl font-semibold text-white shadow-md transition hover:scale-110 active:scale-95 sm:h-16 sm:w-16 <%= tile_index.even? ? "bg-linear-to-br from-red-400 to-red-600" : "bg-linear-to-br from-green-400 to-green-700" %>"
         data-letter="<%= letter %>"
+        data-games--letter-puzzle-target="tile"
         data-action="games--letter-puzzle#pick"
       >
         <%= letter.upcase %>

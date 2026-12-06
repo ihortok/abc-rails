@@ -11,6 +11,7 @@
   clue: [ "Я знаю, де шукати! Допиши слово." ],
   right: [ "Так!", "Правильно!", "Чудово!" ],
   wrong: [ "Спробуй ще!", "Майже! Ще раз!", "Не ця літера. Спробуй іншу!" ],
+  restart: [ "Нічого! Спробуймо ще раз з початку." ],
   solved: [ "Є підказка! Натисни «Шукати»." ],
   search: [ "Веди Санту стрілками. Шукай: {word}!" ],
   empty: [ "Тут нікого. Шукай далі!", "Порожньо! Спробуй інше місце.", "Тільки сніг! Шукаємо далі." ],
@@ -27,6 +28,8 @@
   cool: [ "Прохолодно" ],
   cold: [ "Холодно" ]
 } %>
+<% attempts = Games::FindDeer::LevelBuilder::ATTEMPTS_PER_LEVEL %>
+<% bonus_attempts = Games::MissingLetters::PuzzleBuilder::ATTEMPTS_PER_WORD %>
 
 <%= render layout: "games/stage", locals: { title: "Знайди оленятко", back_path: alphabet_games_path(alphabet), back_label: "До ігор" } do %>
   <% if !@available %>
@@ -37,6 +40,8 @@
     <div
       data-controller="games--find-deer"
       data-games--find-deer-messages-value="<%= messages.to_json %>"
+      data-games--find-deer-attempts-value="<%= attempts %>"
+      data-games--find-deer-bonus-attempts-value="<%= bonus_attempts %>"
       data-action="games--letter-puzzle:right->games--find-deer#right
                    games--letter-puzzle:wrong->games--find-deer#wrong
                    games--letter-puzzle:completed->games--find-deer#solved
@@ -44,10 +49,13 @@
                    games--gamepad:direction@window->games--find-deer#pad"
     >
       <div class="scroll-mt-2" data-games--find-deer-target="play">
-        <div class="mt-4 flex justify-center gap-2" aria-hidden="true">
-          <% @levels.size.times do %>
-            <span class="h-3 w-3 rounded-full border border-sky-200 bg-white" data-games--find-deer-target="dot"></span>
-          <% end %>
+        <div class="mt-4 flex items-center justify-center gap-6">
+          <div class="flex gap-2" aria-hidden="true">
+            <% @levels.size.times do %>
+              <span class="h-3 w-3 rounded-full border border-sky-200 bg-white" data-games--find-deer-target="dot"></span>
+            <% end %>
+          </div>
+          <%= render "games/attempts", total: [ attempts, bonus_attempts ].max, controller: "games--find-deer" %>
         </div>
 
         <%# Above the map so that the elf's reactions stay in view on a phone. %>

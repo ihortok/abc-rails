@@ -5,6 +5,8 @@ module Games
     class PuzzleBuilder
       ROUNDS = 5
       WORD_LENGTH = (3..6)
+      # Wrong letters allowed per word. When they run out, the word starts over.
+      ATTEMPTS_PER_WORD = 3
 
       Puzzle = Data.define(:word, :letters)
 
