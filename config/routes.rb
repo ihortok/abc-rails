@@ -20,6 +20,7 @@ Rails.application.routes.draw do
       resource :missing_letters, only: [ :show ]
       # Without `controller:` Rails would look for "find_deers".
       resource :find_deer, only: [ :show ], controller: "find_deer"
+      resource :santa_post, only: [ :show ], controller: "santa_post"
     end
   end
 

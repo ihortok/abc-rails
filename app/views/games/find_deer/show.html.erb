@@ -35,7 +35,15 @@
   <% if !@available %>
     <p class="mt-8 text-gray-600">This game is not available for this alphabet yet.</p>
   <% elsif !@part %>
-    <%= render "games/find_deer/parts" %>
+    <%# The keys match LevelBuilder::PARTS. %>
+    <%= render "games/parts",
+          question: "Куди вирушимо шукати?",
+          parts: [
+            { title: "Легкі пошуки", text: "3 рівні для початку.", image: "christmas/find_deer/tree.svg",
+              path: alphabet_games_find_deer_path(alphabet, part: 1) },
+            { title: "Складні пошуки", text: "4 рівні: більші карти, більше заметів і криги!", image: "christmas/find_deer/snowman.svg",
+              path: alphabet_games_find_deer_path(alphabet, part: 2) }
+          ] %>
   <% else %>
     <div
       data-controller="games--find-deer"

@@ -1,0 +1,81 @@
+<%# One street: a tag per present (the controller shows one at a time), the
+    houses with their wish pictures, and Santa's sleigh. Only the first street
+    starts visible. Words are shown in capitals, as in the other games. %>
+<% columns = spec.houses > 4 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4" %>
+<% button = "rounded-full px-6 py-2 text-lg font-semibold shadow-md transition active:scale-95" %>
+
+<div class="<%= "hidden" unless index.zero? %> mt-3" data-games--santa-post-target="street">
+  <div class="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-3xl border border-white/70 bg-white/90 px-3 py-4 card-pop sm:px-6">
+    <% street.presents.each_with_index do |present, number| %>
+      <div class="<%= "hidden" unless number.zero? %>" data-part="tag" data-word-id="<%= present.word.id %>">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <%= image_tag "christmas/find_deer/present.svg", alt: "", class: "h-14 w-14 shrink-0 sm:h-20 sm:w-20" %>
+          <%# In lower case for screen readers: a word in capitals may be spelled out letter by letter. %>
+          <p
+            class="whitespace-nowrap text-4xl font-semibold tracking-wide text-gray-800 sm:text-5xl <%= "show-arcs" if spec.syllables %>"
+            aria-label="<%= present.word.content.downcase %>"
+            data-word
+            <% if spec.syllables %>data-arcs<% end %>
+          >
+            <% present.syllables.each do |syllable| %><span class="syllable" data-syllable><%= syllable.upcase %></span><% end %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="flex flex-wrap justify-center gap-3">
+      <%# A gamepad has its own Y button for this. %>
+      <button
+        type="button"
+        class="<%= button %> border border-amber-200 bg-white text-amber-700 hover:border-amber-400"
+        data-part="read"
+        data-gamepad-key="hint"
+        data-gamepad-skip
+        data-action="games--santa-post#syllables"
+      >
+        По складах
+      </button>
+      <button
+        type="button"
+        class="hidden <%= button %> bg-green-600 text-white hover:bg-green-700"
+        data-part="next"
+        data-gamepad-key="primary"
+        data-action="games--santa-post#next"
+      >
+        Далі →
+      </button>
+    </div>
+  </div>
+
+  <div class="post-street mx-auto mt-4 max-w-3xl rounded-2xl border-4 border-white px-2 pb-3 pt-16 card-pop sm:px-4 sm:pt-24" data-part="scene">
+    <div class="relative z-10 grid <%= columns %> items-end gap-x-2 gap-y-3 sm:gap-x-4">
+      <% street.houses.each_with_index do |word, number| %>
+        <%# The alt text must not give the word away. %>
+        <button
+          type="button"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-xl"
+          data-house
+          data-word-id="<%= word.id %>"
+          data-say="<%= word.content.downcase %>"
+          data-action="games--santa-post#deliver"
+          aria-label="Будиночок <%= number + 1 %>"
+        >
+          <span class="relative block aspect-[10/11] w-full max-w-40" data-home>
+            <span class="post-window"></span>
+            <%= image_tag word.picture, alt: "Картинка до слова", class: "post-wish", data: { wish: true } %>
+            <%= image_tag "christmas/santa_post/house.svg", alt: "", class: "post-home absolute inset-0 h-full w-full" %>
+            <%= image_tag "christmas/find_deer/present.svg", alt: "", class: "post-drop" %>
+          </span>
+          <%# Shown once the house has its present, or for a moment after a wrong guess. %>
+          <span class="invisible max-w-full truncate rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-gray-800 shadow-sm sm:text-base" data-label>
+            <%= word.content.upcase %>
+          </span>
+        </button>
+      <% end %>
+    </div>
+
+    <div class="post-sleigh w-16 sm:w-24" data-part="sleigh">
+      <%= image_tag "christmas/santa_post/sleigh.svg", alt: "", class: "h-full w-full" %>
+    </div>
+  </div>
+</div>

@@ -171,6 +171,116 @@
     animation: peekUp 2s ease-in-out both;
   }
 
+  /* "Пошта Санти": a street at night under the moon, with snow on the ground. */
+  .post-street {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 14%, #fff, transparent),
+      radial-gradient(2px 2px at 34% 6%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 52% 20%, #fff, transparent),
+      radial-gradient(2px 2px at 70% 8%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 96% 28%, #fff, transparent),
+      radial-gradient(circle at 88% 12%, #fff7d1 0 14px, transparent 15px),
+      linear-gradient(180deg, #1b2a5c 0%, #2f4b93 65%, #5f86c9 100%);
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .post-street::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2.5rem;
+    border-radius: 50% 50% 0 0 / 1rem 1rem 0 0;
+    background: linear-gradient(180deg, #ffffff 0%, #e6f3ff 100%);
+  }
+
+  /* The window of santa_post/house.svg (14-86 x 46-98 of 100 x 110). The
+     light and the wish picture sit behind the house, in its hole. */
+  .post-window,
+  .post-wish {
+    position: absolute;
+    left: 14%;
+    top: 41.8%;
+    width: 72%;
+    height: 47.3%;
+  }
+
+  .post-window {
+    background: #24346b;
+  }
+
+  .post-wish {
+    padding: 3%;
+    object-fit: contain;
+  }
+
+  .is-lit .post-window {
+    background: radial-gradient(circle at 50% 45%, #fff6c8 0%, #ffd56a 60%, #f6b23b 100%);
+  }
+
+  .is-lit .post-home {
+    filter: drop-shadow(0 0 10px rgba(255, 213, 106, 0.85));
+  }
+
+  /* The present falling into the chimney (x 68-80, top 8 in house.svg). */
+  .post-drop {
+    position: absolute;
+    left: 74%;
+    top: 6%;
+    z-index: 5;
+    width: 24%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -100%);
+  }
+
+  .is-dropping .post-drop {
+    animation: presentDrop 0.5s ease-in both;
+  }
+
+  /* Santa waits in the top left corner. The controller flies him with a transform. */
+  .post-sleigh {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    z-index: 20;
+    pointer-events: none;
+    transition: transform 0.7s ease-in-out;
+  }
+
+  /* A word on a present's tag, one span per syllable. With .show-arcs each
+     syllable gets an arc under it, as in a first reader. */
+  .syllable {
+    position: relative;
+    display: inline-block;
+    border-radius: 0.3em;
+    padding: 0 0.06em 0.12em;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .show-arcs .syllable {
+    margin: 0 0.1em;
+  }
+
+  .show-arcs .syllable::after {
+    content: "";
+    position: absolute;
+    right: 10%;
+    bottom: -0.12em;
+    left: 10%;
+    height: 0.3em;
+    border: 0.07em solid #f59e0b;
+    border-top: none;
+    border-radius: 0 0 999px 999px;
+  }
+
+  .syllable.is-reading {
+    background: #fde68a;
+    color: #b45309;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .garland,
     .snowfall,
@@ -181,8 +291,13 @@
       animation: none;
     }
 
-    .snow-token {
+    .snow-token,
+    .post-sleigh {
       transition: none;
+    }
+
+    .is-dropping .post-drop {
+      animation: none;
     }
 
     .is-peeking .peek {
@@ -277,5 +392,23 @@
   20%,
   80% {
     transform: translateY(-55%);
+  }
+}
+
+@keyframes presentDrop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -220%) scale(1);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.4);
   }
 }

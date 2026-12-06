@@ -1,0 +1,79 @@
+<% content_for :title, "Пошта Санти" %>
+<%# Keep Turbo from restoring a half-delivered street when navigating back. %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<% messages = {
+  start: [ "Прочитай, що в подарунку, і знайди будиночок, де на нього чекають!" ],
+  present: [ "А що в цьому подарунку?", "Наступний подарунок! Читай уважно." ],
+  right: [ "Ура! Подарунок доставлено!", "Чудово! Тут на нього і чекали!", "Так! Ти добре читаєш!" ],
+  wrong: [ "Ой, тут чекають інше. Порівняй слова!", "Не той будиночок. Прочитай ще раз!" ],
+  again: [ "Сюди подарунок уже привезли." ],
+  restart: [ "Нічого! Розвеземо подарунки на цій вулиці ще раз." ],
+  syllables: [ "Читаємо по складах!" ],
+  done: [ "Уся вулиця світиться! Натисни «Далі»." ]
+} %>
+<% attempts = Games::SantaPost::RoundBuilder::ATTEMPTS_PER_STREET %>
+
+<%= render layout: "games/stage", locals: { title: "Пошта Санти", back_path: alphabet_games_path(alphabet), back_label: "До ігор" } do %>
+  <% if !@available %>
+    <p class="mt-8 text-gray-600">This game is not available for this alphabet yet.</p>
+  <% elsif !@part %>
+    <%# The keys match RoundBuilder::PARTS. %>
+    <%= render "games/parts",
+          question: "Допоможи Санті розвезти подарунки!",
+          parts: [
+            { title: "Короткі слова", text: "3 вулиці. Слова з 3–4 літер, поділені на склади.", image: "christmas/find_deer/present.svg",
+              path: alphabet_games_santa_post_path(alphabet, part: 1) },
+            { title: "Довгі слова", text: "3 вулиці по 6 будиночків, і слова схожі між собою!", image: "christmas/santa_post/sleigh.svg",
+              path: alphabet_games_santa_post_path(alphabet, part: 2) }
+          ] %>
+  <% elsif @streets.empty? %>
+    <p class="mt-8 text-gray-600">There are not enough words with pictures for this game yet.</p>
+  <% else %>
+    <% spec = Games::SantaPost::RoundBuilder::PARTS.fetch(@part) %>
+    <div
+      data-controller="games--santa-post"
+      data-games--santa-post-messages-value="<%= messages.to_json %>"
+      data-games--santa-post-attempts-value="<%= attempts %>"
+    >
+      <div class="scroll-mt-2" data-games--santa-post-target="play">
+        <div class="mt-4 flex items-center justify-center gap-6">
+          <div class="flex gap-2" aria-hidden="true">
+            <% @streets.size.times do %>
+              <span class="h-3 w-3 rounded-full border border-sky-200 bg-white" data-games--santa-post-target="dot"></span>
+            <% end %>
+          </div>
+          <%= render "games/attempts", total: attempts, controller: "games--santa-post" %>
+        </div>
+
+        <%# Above the street so that the elf's reactions stay in view on a phone. %>
+        <div class="mx-auto mt-3 flex min-h-24 max-w-xl items-end justify-center gap-4">
+          <%= image_tag "christmas/elf.png", alt: "Ельф-помічник", class: "h-24 w-auto shrink-0", data: { "games--santa-post-target": "elf" } %>
+          <p
+            class="speech-bubble mb-2 px-4 py-3 font-semibold text-gray-700 sm:text-lg"
+            aria-live="polite"
+            data-games--santa-post-target="message"
+          >
+            <%= messages[:start].first %>
+          </p>
+        </div>
+
+        <% @streets.each_with_index do |street, index| %>
+          <%= render "games/santa_post/street", street: street, index: index, spec: spec %>
+        <% end %>
+      </div>
+
+      <div class="hidden mx-auto mt-8 max-w-xl text-center" data-games--santa-post-target="finish">
+        <% harder = Games::SantaPost::RoundBuilder::PARTS.key?(@part + 1) %>
+        <%= render "games/finish",
+              title: "Ти справжній листоноша Санти!",
+              text: "Усі подарунки доставлено.",
+              again_path: alphabet_games_santa_post_path(alphabet, part: @part),
+              next_path: (alphabet_games_santa_post_path(alphabet, part: @part + 1) if harder),
+              next_label: "Довгі слова →" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

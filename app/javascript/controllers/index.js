@@ -16,5 +16,8 @@ application.register("games--letter-puzzle", Games__LetterPuzzleController)
 import Games__MissingLettersController from "./games/missing_letters_controller"
 application.register("games--missing-letters", Games__MissingLettersController)
 
+import Games__SantaPostController from "./games/santa_post_controller"
+application.register("games--santa-post", Games__SantaPostController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)

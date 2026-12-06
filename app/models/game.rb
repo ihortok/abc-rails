@@ -20,6 +20,14 @@ class Game < Data.define(:key, :title, :description, :image, :path_helper, :logi
         image: "christmas/deer.png",
         path_helper: :alphabet_games_find_deer_path,
         logic: Games::FindDeer::LevelBuilder
+      ),
+      new(
+        key: :santa_post,
+        title: "Пошта Санти",
+        description: "Прочитай, що в подарунку, і віднеси його в потрібний будиночок!",
+        image: "christmas/santa_post/sleigh.svg",
+        path_helper: :alphabet_games_santa_post_path,
+        logic: Games::SantaPost::RoundBuilder
       )
     ]
   end

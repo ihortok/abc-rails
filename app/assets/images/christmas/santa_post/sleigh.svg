@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g stroke="#4a2c2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 52C6 38 14 26 24 28L21 20Q28 16 33 22L30 29C40 31 42 42 38 52Z" fill="#a0652e"/>
+    <path d="M36 54C35 42 41 37 50 37S65 42 64 54Z" fill="#e5383b"/>
+  </g>
+  <!-- A waving arm. -->
+  <path d="M60 44C66 41 70 35 72 28" fill="none" stroke="#4a2c2a" stroke-width="9.5" stroke-linecap="round"/>
+  <path d="M60 44C66 41 70 35 72 28" fill="none" stroke="#e5383b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="73" cy="25" r="5" fill="#2e9e5b" stroke="#4a2c2a" stroke-width="2.5"/>
+  <!-- Santa's head from find_deer/santa.svg, scaled down. -->
+  <g transform="translate(22.5 7) scale(0.55)">
+    <g stroke="#4a2c2a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="50" cy="36" r="19" fill="#ffd3b5"/>
+      <path d="M31 38C27 56 38 69 50 69S73 56 69 38C64 47 56 44 50 44S36 47 31 38Z" fill="#ffffff"/>
+      <path d="M31 29C33 7 56 1 70 11C77 16 81 23 83 29L74 32C72 26 70 23 68 22L69 29Z" fill="#e5383b"/>
+      <rect x="28" y="23" width="44" height="9" rx="4.5" fill="#ffffff"/>
+      <circle cx="81" cy="33" r="6" fill="#ffffff"/>
+      <path d="M50 45C46 52 37 52 35 46C41 47 44 41 50 43C56 41 59 47 65 46C63 52 54 52 50 45Z" fill="#ffffff"/>
+      <circle cx="50" cy="41" r="4.5" fill="#f08a7e"/>
+    </g>
+    <circle cx="43" cy="35.5" r="2.6" fill="#33262b"/>
+    <circle cx="57" cy="35.5" r="2.6" fill="#33262b"/>
+    <circle cx="38" cy="41" r="3" fill="#f6a39a" opacity="0.8"/>
+    <circle cx="62" cy="41" r="3" fill="#f6a39a" opacity="0.8"/>
+  </g>
+  <!-- The sleigh from find_deer/sleigh.svg. -->
+  <g stroke="#4a2c2a" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M7 42C7 66 22 75 40 75H63C77 75 85 66 85 53C85 46 89 43 93 46C94 31 75 33 72 50H37C27 50 27 40 25 34C18 29 7 33 7 42Z" fill="#e5383b"/>
+  </g>
+  <path d="M13 44C14 59 25 64 38 64H72" fill="none" stroke="#ffc43d" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M30 74V86M66 74V86" stroke="#4a2c2a" stroke-width="5"/>
+    <path d="M12 87H76C90 87 96 78 90 71C85 66 79 71 83 75" stroke="#4a2c2a" stroke-width="7"/>
+    <path d="M12 87H76C90 87 96 78 90 71C85 66 79 71 83 75" stroke="#ffc43d" stroke-width="3.5"/>
+  </g>
+</svg>
